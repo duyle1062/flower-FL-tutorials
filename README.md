@@ -1,4 +1,4 @@
-# my-awesome-app: A Flower / PyTorch app
+# Flower framework tutorials
 
 ## Install dependencies and project
 
