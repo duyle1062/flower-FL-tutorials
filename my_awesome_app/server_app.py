@@ -8,6 +8,8 @@ from my_awesome_app.task import Net, get_weights, set_weights, test, get_transfo
 from datasets import load_dataset
 from torch.utils.data import DataLoader
 
+import json
+
 
 def get_evaluate_fn(testloader, device):
     """Return a callback that evaluates the model on the test set."""
@@ -34,6 +36,16 @@ def weighted_average(metrics: list) -> dict:
             total_correct += m["accuracy"] * m["num_examples"]
             total_examples += m["num_examples"]
     return {"accuracy": total_correct / total_examples if total_examples > 0 else 0}
+
+
+def handle_fit_metrics(metrics: List[Tuple[int, Metrics]]) -> Metrics:
+    """Handle metrics from fit method in clients."""
+    b_values = []
+    for _, m in metrics:
+        my_metric_str = m["my_metric"]
+        my_metric = json.loads(my_metric_str)
+        b_values.append(my_metric["b"])
+    return {"max_b": max(b_values)}
 
 
 def on_fit_config(server_round: int) -> Metrics:
@@ -65,6 +77,7 @@ def server_fn(context: Context):
         min_available_clients=2,
         initial_parameters=parameters,
         evaluate_metrics_aggregation_fn=weighted_average,
+        fit_metrics_aggregation_fn=handle_fit_metrics,
         on_fit_config_fn=on_fit_config,
         evaluate_fn=get_evaluate_fn(testloader, device="cpu"),
     )

@@ -1,12 +1,13 @@
 """my-awesome-app: A Flower / PyTorch app."""
 
 import torch
-
+from random import random
 from flwr.client import ClientApp, NumPyClient
 from flwr.common import Context
 from my_awesome_app.task import Net, get_weights, load_data, set_weights, test, train
 
 import os
+import json
 
 os.environ["HF_DATASETS_CACHE"] = (
     f"{os.path.expanduser('~')}/.cache/huggingface/datasets/client_{os.getpid()}"
@@ -33,10 +34,13 @@ class FlowerClient(NumPyClient):
             config["lr"],
             self.device,
         )
+
+        complex_metric = {"a": 123, "b": random(), "mylist": [1, 2, 3, 4]}
+        complex_metric_str = json.dumps(complex_metric)
         return (
             get_weights(self.net),
             len(self.trainloader.dataset),
-            {"train_loss": train_loss},
+            {"train_loss": train_loss, "my_metric": complex_metric},
         )
 
     def evaluate(self, parameters, config):
