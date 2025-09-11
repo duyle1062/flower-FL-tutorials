@@ -7,7 +7,7 @@ from flwr.server.strategy import FedAvg
 from my_awesome_app.task import Net, get_weights, set_weights, test, get_transforms
 from datasets import load_dataset
 from torch.utils.data import DataLoader
-
+from my_awesome_app.my_strategy import CustomFedAvg
 import json
 
 
@@ -71,7 +71,7 @@ def server_fn(context: Context):
     testloader = DataLoader(testset.with_transform(get_transforms()), batch_size=32)
 
     # Define strategy
-    strategy = FedAvg(
+    strategy = CustomFedAvg(
         fraction_fit=fraction_fit,
         fraction_evaluate=1.0,
         min_available_clients=2,
